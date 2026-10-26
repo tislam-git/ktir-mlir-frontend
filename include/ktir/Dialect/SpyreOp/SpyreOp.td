@@ -326,6 +326,62 @@ def Spyre_Select : SpyreOp_IntrinsicOp<
   }];
 }
 
+// compare_and_swap_max compares two (value, index) pairs element-wise and
+// orders them so that the pair with the larger value comes second. It is a
+// general building block for max-ordered compare-exchange networks, e.g.
+// sorting networks, running-max/argmax accumulation, or top-k selection.
+// Given a first pair (val, idx) and a second pair (slot_val, slot_idx), it
+// returns:
+//   result0 (out_val)       - the smaller of the two values
+//   result1 (out_idx)       - the index paired with the smaller value
+//   result2 (new_slot_val)  - the larger of the two values
+//   result3 (new_slot_idx)  - the index paired with the larger value
+// All four operands and all four results share one floating-point type.
+def Spyre_CompareAndSwapMax : SpyreOp_Op<"compare_and_swap_max",
+    [Pure, SameOperandsAndResultType]> {
+  let summary = "Compares two value/index pairs and swaps them so the larger value comes second";
+
+  let description = [{
+    Compares `val` against `slot_val`. If `val > slot_val` the two pairs are
+    swapped so that the larger value is returned in the second position;
+    otherwise both pairs are returned unchanged. Each index travels with its
+    paired value, so the op can carry along any payload (e.g. a position or
+    argmax index) alongside the compared value.
+
+    Operands:
+    - `val`       : the first value to compare
+    - `idx`       : index (payload) associated with `val`
+    - `slot_val`  : the second value to compare
+    - `slot_idx`  : index (payload) associated with `slot_val`
+
+    Results (in order):
+    0. `out_val`      : the smaller value, i.e. `min(val, slot_val)`
+    1. `out_idx`      : the index paired with `out_val`
+    2. `new_slot_val` : the larger value, i.e. `max(val, slot_val)`
+    3. `new_slot_idx` : the index paired with `new_slot_val`
+
+    Ties (`val == slot_val`) do not swap: the first pair stays in the first
+    position and the second pair in the second.
+  }];
+
+  let arguments = (ins
+    AnyTypeOf<[F16, SpyreOp_DF16, F32]>:$val,
+    AnyTypeOf<[F16, SpyreOp_DF16, F32]>:$idx,
+    AnyTypeOf<[F16, SpyreOp_DF16, F32]>:$slot_val,
+    AnyTypeOf<[F16, SpyreOp_DF16, F32]>:$slot_idx
+  );
+  let results = (outs
+    AnyTypeOf<[F16, SpyreOp_DF16, F32]>:$out_val,
+    AnyTypeOf<[F16, SpyreOp_DF16, F32]>:$out_idx,
+    AnyTypeOf<[F16, SpyreOp_DF16, F32]>:$new_slot_val,
+    AnyTypeOf<[F16, SpyreOp_DF16, F32]>:$new_slot_idx
+  );
+
+  let assemblyFormat = [{
+    $val `,` $idx `,` $slot_val `,` $slot_idx attr-dict `:` type($out_val)
+  }];
+}
+
 // slice_reduction operates on a full stick at a time.
 def Spyre_SliceReduction : SpyreOp_Op<"slice_reduction",
     [Pure, SameOperandsAndResultType]> {
