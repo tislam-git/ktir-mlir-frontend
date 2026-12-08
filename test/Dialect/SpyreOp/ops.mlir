@@ -18,6 +18,39 @@ func.func @addi64toi64(%arg0: i64, %arg1: i64) -> i64 {
   return %0 : i64
 }
 
+// The four results come back as (smaller value, its index, larger value, its
+// index), all in the one type the custom form names.
+// CHECK-LABEL: func.func @compare_and_swap_max_f16(
+// CHECK-SAME:    %[[V:.*]]: f16, %[[I:.*]]: f16, %[[SV:.*]]: f16, %[[SI:.*]]: f16)
+func.func @compare_and_swap_max_f16(%arg0: f16, %arg1: f16, %arg2: f16, %arg3: f16)
+    -> (f16, f16, f16, f16) {
+  // CHECK:         %[[OV:.*]], %[[OI:.*]], %[[NV:.*]], %[[NI:.*]] = spyreop.compare_and_swap_max %[[V]], %[[I]], %[[SV]], %[[SI]] : f16
+  %0:4 = spyreop.compare_and_swap_max %arg0, %arg1, %arg2, %arg3 : f16
+  // CHECK:         return %[[OV]], %[[OI]], %[[NV]], %[[NI]] : f16, f16, f16, f16
+  return %0#0, %0#1, %0#2, %0#3 : f16, f16, f16, f16
+}
+
+// CHECK-LABEL: func.func @compare_and_swap_max_df16(
+// CHECK-SAME:    %[[V:.*]]: !spyreop.df16, %[[I:.*]]: !spyreop.df16, %[[SV:.*]]: !spyreop.df16, %[[SI:.*]]: !spyreop.df16)
+func.func @compare_and_swap_max_df16(%arg0: !spyreop.df16, %arg1: !spyreop.df16,
+                                     %arg2: !spyreop.df16, %arg3: !spyreop.df16)
+    -> (!spyreop.df16, !spyreop.df16, !spyreop.df16, !spyreop.df16) {
+  // CHECK:         %[[OV:.*]], %[[OI:.*]], %[[NV:.*]], %[[NI:.*]] = spyreop.compare_and_swap_max %[[V]], %[[I]], %[[SV]], %[[SI]] : !spyreop.df16
+  %0:4 = spyreop.compare_and_swap_max %arg0, %arg1, %arg2, %arg3 : !spyreop.df16
+  // CHECK:         return %[[OV]], %[[OI]], %[[NV]], %[[NI]] : !spyreop.df16, !spyreop.df16, !spyreop.df16, !spyreop.df16
+  return %0#0, %0#1, %0#2, %0#3 : !spyreop.df16, !spyreop.df16, !spyreop.df16, !spyreop.df16
+}
+
+// CHECK-LABEL: func.func @compare_and_swap_max_f32(
+// CHECK-SAME:    %[[V:.*]]: f32, %[[I:.*]]: f32, %[[SV:.*]]: f32, %[[SI:.*]]: f32)
+func.func @compare_and_swap_max_f32(%arg0: f32, %arg1: f32, %arg2: f32, %arg3: f32)
+    -> (f32, f32, f32, f32) {
+  // CHECK:         %[[OV:.*]], %[[OI:.*]], %[[NV:.*]], %[[NI:.*]] = spyreop.compare_and_swap_max %[[V]], %[[I]], %[[SV]], %[[SI]] : f32
+  %0:4 = spyreop.compare_and_swap_max %arg0, %arg1, %arg2, %arg3 : f32
+  // CHECK:         return %[[OV]], %[[OI]], %[[NV]], %[[NI]] : f32, f32, f32, f32
+  return %0#0, %0#1, %0#2, %0#3 : f32, f32, f32, f32
+}
+
 // CHECK-LABEL: func.func @exp(
 // CHECK-SAME:    %[[A:.*]]: f32) -> f32
 func.func @exp(%arg0: f32) -> f32 {

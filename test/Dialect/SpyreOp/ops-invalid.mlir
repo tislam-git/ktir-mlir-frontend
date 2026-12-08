@@ -76,3 +76,23 @@ func.func @identity_unsupported_type(%arg0: f64) {
   %0 = spyreop.identity %arg0 : f64
   return
 }
+
+// -----
+
+func.func @compare_and_swap_max_unsupported_type(%arg0: f64) {
+  // expected-error@+1 {{operand #0 must be 16-bit float or IBM df16 float or 32-bit float, but got 'f64'}}
+  %0:4 = spyreop.compare_and_swap_max %arg0, %arg0, %arg0, %arg0 : f64
+  return
+}
+
+// -----
+
+// The indices travel in the values' type, so an f32 index next to f16 values
+// is rejected. The custom form names one type, so only the generic form can
+// write the mismatch.
+func.func @compare_and_swap_max_type_mismatch(%arg0: f16, %arg1: f32) {
+  // expected-error@+1 {{requires the same type for all operands and results}}
+  %0:4 = "spyreop.compare_and_swap_max"(%arg0, %arg1, %arg0, %arg1)
+      : (f16, f32, f16, f32) -> (f16, f32, f16, f32)
+  return
+}
